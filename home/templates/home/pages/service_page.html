@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-service{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="{{ nav.services.url|default:'/services/' }}">Services</a><span aria-hidden="true">/</span><span>{{ page.title }}</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }}</h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}?service={{ page.service_key }}">Get my flat price <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="tel:{{ site_settings.phone_link }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Ask a question</a>
+        </div>
+      </div>
+      <figure class="page-hero-photo tilt-left">
+        {% picture page.hero_image "fill-900x680" alt=page.hero_image_alt loading="eager" %}
+        <figcaption class="photo-sticker"><span class="avail-dot"></span>From {{ page.starting_price|money }} · {{ page.price_unit }}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight service-detail">
+  <div class="container service-detail-grid">
+    <div class="service-prose prose">
+      {% include "home/includes/feature_checklist.html" %}
+      {% for block in page.body %}{% include_block block %}{% endfor %}
+    </div>
+    <aside class="booking-aside">
+      <div class="price-card">
+        <p class="mono">Typical starting price</p>
+        <p class="price-card-amount">{{ page.starting_price|money }}<span>{{ page.price_unit }}</span></p>
+        <p class="price-card-note">{{ page.price_note }}</p>
+        <ul class="price-card-list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Flat quote before we roll</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No card needed to book</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Free reschedule up to 24 hours out</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>$2M cargo &amp; liability coverage</li>
+        </ul>
+        <a class="btn btn-primary btn-block" href="{{ nav.booking.url|default:'/book/' }}?service={{ page.service_key }}">Start my estimate <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="price-card-call" href="tel:{{ site_settings.phone_link }}"><span>Rather talk it through?</span><strong>{{ site_settings.phone }}</strong></a>
+        <p class="price-card-fine">{{ page.cta_note }}</p>
+      </div>
+      <div class="aside-trust">
+        <p class="mono">Good to know</p>
+        <p>Same-day slots often open up by 9 am. If the online form lets you pick today, we have room on the board.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if other_services %}
+<section class="section section-tight other-services">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">While you're here</p><h2 class="section-title">Other ways we can help.</h2></div>
+      <div class="section-head-side"><a class="btn btn-outline btn-sm" href="{{ nav.services.url|default:'/services/' }}">All services <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="post-grid">
+      {% for s in other_services %}
+      <article class="post-card">
+        <div class="post-media">{% picture s.hero_image "fill-760x480" alt=s.hero_image_alt %}</div>
+        <div class="post-body">
+          <div class="post-meta"><span>From {{ s.starting_price|money }}</span><span>{{ s.price_unit }}</span></div>
+          <h3><a href="{{ s.url }}">{{ s.title }}</a></h3>
+          <p class="post-excerpt">{{ s.short_description }}</p>
+          <div class="post-author"><span>Flat, all-in estimate</span><span class="post-read">Explore <span aria-hidden="true">→</span></span></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

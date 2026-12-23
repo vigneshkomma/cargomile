@@ -1,0 +1,6 @@
+<div class="check-card">
+  {% if value.title %}<p class="check-title">{{ value.title }}</p>{% endif %}
+  <ul class="check-list">
+    {% for item in value.items %}<li><span class="check-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>{{ item }}</li>{% endfor %}
+  </ul>
+</div>

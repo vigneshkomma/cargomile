@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-services{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Services</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }}</h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Get an instant estimate <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="tel:{{ site_settings.phone_link }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{{ site_settings.phone }}</a>
+        </div>
+        <ul class="hero-ticks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Flat price before we roll</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No card needed to book</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Vetted, employed crews</li></ul>
+      </div>
+      <figure class="page-hero-photo tilt-right">
+        {% picture page.hero_image "fill-900x680" alt=page.hero_image_alt loading="eager" %}
+        <figcaption class="photo-sticker"><span class="avail-dot"></span>{{ site_settings.review_count }} five-star neighbors and counting</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="list-intro"><h2 class="section-title">{{ page.intro_heading }}</h2><p class="section-intro">{{ page.note }}</p></div>
+    <div class="service-rows">
+      {% for service in services %}
+      <article class="service-row{% if forloop.counter|divisibleby:2 %} is-reversed{% endif %}">
+        <a class="service-row-media" href="{{ service.url }}" tabindex="-1" aria-hidden="true">
+          {% picture service.hero_image "fill-760x620" alt="" %}
+          {% if service.popular %}<span class="service-badge">Most booked</span>{% endif %}
+        </a>
+        <div class="service-row-copy">
+          <p class="mono service-row-index">0{{ forloop.counter }} / {{ service.eyebrow }}</p>
+          <h3><a href="{{ service.url }}">{{ service.title }}</a></h3>
+          <p class="service-row-desc">{{ service.short_description }}</p>
+          <ul class="mini-checks">
+            {% for line in service.feature_list|slice:":3" %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ line }}</li>{% endfor %}
+          </ul>
+          <div class="service-row-foot">
+            <p class="service-row-price"><strong>From {{ service.starting_price|money }}</strong><span>{{ service.price_unit }}</span></p>
+            <a class="btn btn-ink btn-sm" href="{{ service.url }}">See details &amp; price <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

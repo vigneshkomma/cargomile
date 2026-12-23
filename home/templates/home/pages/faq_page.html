@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-faq{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for group in faq_groups %}{% for item in group.items %}{"@type":"Question","name":"{{ item.question|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ item.answer|striptags|escapejs }}"}}{% if not forloop.last or not forloop.parentloop.last %},{% endif %}{% endfor %}{% endfor %}]}
+</script>
+{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-simple">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>FAQ</span></nav>
+    <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+    <h1 class="page-title">{{ page.hero_title }}</h1>
+    <p class="page-lead">{{ page.hero_intro }}</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container faq-page-grid">
+    <aside class="faq-page-aside">
+      <p class="mono">{{ page.intro_heading }}</p>
+      <nav class="faq-jump" aria-label="FAQ topics">
+        {% for group in faq_groups %}<a href="#{{ group.key }}"><span>0{{ forloop.counter }}</span>{{ group.label }}</a>{% endfor %}
+      </nav>
+      <div class="faq-call">
+        <h3>{{ page.still_title }}</h3>
+        <p>{{ page.still_text }}</p>
+        <a class="btn btn-light btn-sm" href="tel:{{ site_settings.phone_link }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{{ site_settings.phone }}</a>
+      </div>
+    </aside>
+    <div class="faq-page-main">
+      {% for group in faq_groups %}
+      <section class="faq-group" id="{{ group.key }}">
+        <div class="faq-group-head"><span class="mono">0{{ forloop.counter }}</span><h2>{{ group.label }}</h2></div>
+        <div class="accordion">
+          {% for item in group.items %}
+          <details class="accordion-item"{% if forloop.first and forloop.parentloop.first %} open{% endif %}>
+            <summary>{{ item.question }}<span class="accordion-icon" aria-hidden="true"></span></summary>
+            <div class="accordion-body">{{ item.answer|richtext }}</div>
+          </details>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

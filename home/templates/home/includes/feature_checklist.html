@@ -1,0 +1,6 @@
+<div class="check-card check-card-features">
+  <p class="check-title">What's included</p>
+  <ul class="check-list">
+    {% for line in feature_list %}<li><span class="check-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>{{ line }}</li>{% endfor %}
+  </ul>
+</div>

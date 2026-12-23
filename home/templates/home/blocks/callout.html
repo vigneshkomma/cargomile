@@ -1,0 +1,4 @@
+<aside class="callout callout-{{ value.style }}">
+  <span class="callout-icon" aria-hidden="true"><svg class="icon"><use href="#i-{% if value.style == 'warning' %}info{% elif value.style == 'note' %}info{% else %}check{% endif %}"/></svg></span>
+  <div><p class="callout-title">{{ value.title }}</p><p class="callout-text">{{ value.text }}</p></div>
+</aside>

@@ -1,0 +1,42 @@
+{% extends "wagtailadmin/generic/index.html" %}
+{% block extra_css %}
+{{ block.super }}
+<style>
+  .cm-ops { padding: 24px 30px 6px; }
+  .cm-ops-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .cm-op { background: #fff; border: 1px solid #e3ddd0; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(20,30,25,.05); }
+  .cm-op span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #746c5f; margin-bottom: 5px; }
+  .cm-op strong { display: block; font-size: 27px; line-height: 1.1; font-weight: 700; color: #0a2547; }
+  .cm-op small { display: block; margin-top: 5px; font-size: 12px; color: #746c5f; }
+  .cm-op.is-accent { background: #0a2547; border-color: #0a2547; }
+  .cm-op.is-accent span, .cm-op.is-accent small { color: #c9d8d0; }
+  .cm-op.is-accent strong { color: #8fc0ff; }
+  .cm-ops-next { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 12px 16px; background: #f1f7ff; border: 1px solid #cfe0f6; border-radius: 12px; font-size: 13px; color: #2b4568; }
+  .cm-ops-next b { color: #0a2547; }
+  .cm-ops-next span.dot { width: 7px; height: 7px; border-radius: 50%; background: #0d5bd7; display: inline-block; }
+  @media (max-width: 1100px) { .cm-ops-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px) { .cm-ops-grid { grid-template-columns: 1fr 1fr; } .cm-ops { padding: 16px; } }
+</style>
+{% endblock %}
+{% block listing %}
+{% if ops %}
+<div class="cm-ops">
+  <div class="cm-ops-grid">
+    <div class="cm-op is-accent"><span>On the board today</span><strong>{{ ops.today }}</strong><small>{{ ops.tomorrow }} booked for tomorrow</small></div>
+    <div class="cm-op"><span>New requests</span><strong>{{ ops.new }}</strong><small>waiting on dispatch confirmation</small></div>
+    <div class="cm-op"><span>Next 7 days</span><strong>{{ ops.week_jobs }}</strong><small>jobs on the board</small></div>
+    <div class="cm-op"><span>Booked revenue</span><strong>${{ ops.week_revenue|floatformat:0 }}</strong><small>next 7 days, excluding cancelled</small></div>
+    <div class="cm-op"><span>Inbox</span><strong>{{ open_messages }}</strong><small>unread enquiries · {{ subscribers }} subscribers</small></div>
+  </div>
+  {% if ops.upcoming %}
+  <div class="cm-ops-next">
+    <span class="dot"></span><b>Next up:</b>
+    {% for b in ops.upcoming %}
+      <span>{{ b.move_date|date:"D M j" }} · {{ b.reference }} · {{ b.customer_name }} · {{ b.get_service_display }} ({{ b.get_status_display }})</span>{% if not forloop.last %}<span aria-hidden="true">·</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

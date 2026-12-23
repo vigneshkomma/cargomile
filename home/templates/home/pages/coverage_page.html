@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load home_tags %}
+{% block body_class %}page-coverage{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Service area</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }}</h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Check my route &amp; price <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="#zip-lookup">Check my ZIP</a>
+        </div>
+      </div>
+      <figure class="page-hero-photo tilt-right">
+        {% picture page.hero_image "fill-900x680" alt=page.hero_image_alt loading="eager" %}
+        <figcaption class="photo-sticker"><span class="avail-dot"></span>{{ site_settings.city }}, {{ site_settings.state }} → everywhere Texas</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container coverage-page-grid">
+    <div>
+      <p class="eyebrow">{{ page.map_eyebrow }}</p>
+      <h2 class="section-title">{{ page.list_title }}</h2>
+      <p class="section-intro">{{ page.list_intro }}</p>
+
+      <h3 class="area-group-title"><span class="avail-dot"></span>Core Austin metro <small>same-day &amp; next-day trucks</small></h3>
+      <div class="area-list">
+        {% for area in core_areas %}
+        <div class="area-row"><div><strong>{{ area.name }}</strong><span>{{ area.note }}</span></div><span class="area-time">{{ area.drive_time }}</span></div>
+        {% endfor %}
+      </div>
+
+      <h3 class="area-group-title is-extra"><span class="legend-dot"></span>Beyond the metro <small>scheduled routes &amp; freight</small></h3>
+      <div class="area-list">
+        {% for area in extended_areas %}
+        <div class="area-row"><div><strong>{{ area.name }}</strong><span>{{ area.note }}</span></div><span class="area-time">{{ area.drive_time }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="coverage-side">
+      <div class="zip-check zip-check-card" id="zip-lookup">
+        <p class="mono">Quick ZIP check</p>
+        <h3>Are we in your neck of the woods?</h3>
+        <form data-zip-check novalidate>
+          <label class="sr-only" for="coverage-zip">ZIP code</label>
+          <div class="zip-check-row">
+            <input id="coverage-zip" name="zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 78704" aria-describedby="coverage-zip-result">
+            <button class="btn btn-ink" type="submit">Check</button>
+          </div>
+          <p class="zip-result" id="coverage-zip-result" data-zip-result role="status" aria-live="polite"></p>
+        </form>
+        <p class="zip-check-note">{{ page.zip_note }}</p>
+      </div>
+      <div class="aside-trust side-longdistance">
+        <p class="mono">Long distance &amp; freight</p>
+        <h3>{{ page.long_distance_title }}</h3>
+        <p>{{ page.long_distance_text }}</p>
+        <a class="text-link" href="{{ nav.contact.url|default:'/contact/' }}?topic=business">Ask about an out-of-town run →</a>
+      </div>
+      <div class="aside-contact-strip">
+        <p class="mono">Prefer to ask?</p>
+        <a href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>
+        <span>{{ site_settings.hours_weekdays }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

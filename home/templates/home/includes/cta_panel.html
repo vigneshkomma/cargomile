@@ -1,0 +1,16 @@
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-copy">
+        <p class="eyebrow">Ready when you are</p>
+        <h2 class="cta-title">Got a move in mind? <span class="serif">Let's get you a truck.</span></h2>
+        <p class="cta-text">Get a flat, all-in estimate in about 30 seconds. No email needed to see your price, and no card needed to book.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-ink btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Book a truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="cta-call" href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>
+        <p class="cta-note">{{ site_settings.hours_weekdays }} · {{ site_settings.hours_weekend }}</p>
+      </div>
+    </div>
+  </div>
+</section>

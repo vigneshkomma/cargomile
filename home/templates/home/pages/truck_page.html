@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-truck{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="{{ nav.fleet.url|default:'/fleet/' }}">Our fleet</a><span aria-hidden="true">/</span><span>{{ page.title }}</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.badge }}</p>
+        <h1 class="page-title">{{ page.hero_title }} <span class="serif">{{ page.tagline }}</span></h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}?truck={{ page.pricing_key }}">Get a price for this truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="tel:{{ site_settings.phone_link }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{{ site_settings.phone }}</a>
+        </div>
+      </div>
+      <figure class="page-hero-photo tilt-left">
+        {% picture page.hero_image "fill-900x680" alt=page.hero_image_alt loading="eager" %}
+        <figcaption class="photo-sticker"><span class="avail-dot"></span>From {{ from_price|money }} · {{ included_miles|floatformat:"0" }} miles included</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container truck-detail-grid">
+    <div class="prose">
+      <h2 class="prose-h2">What you're booking</h2>
+      <p class="prose-p">{{ page.description }}</p>
+      <div class="spec-grid spec-grid-wide">
+        <div><dt>Capacity</dt><dd>{{ page.capacity }}</dd></div>
+        <div><dt>Inside dimensions</dt><dd>{{ page.dimensions }}</dd></div>
+        <div><dt>Cab</dt><dd>{{ page.seats }}</dd></div>
+        <div><dt>Base rate</dt><dd>{{ from_price|money }} · includes {{ included_miles|floatformat:"0" }} miles</dd></div>
+        <div><dt>Extra miles</dt><dd>{{ per_mile|money:2 }} per mile beyond included</dd></div>
+        <div><dt>Best for</dt><dd>{{ cfg.best_for }}</dd></div>
+      </div>
+      <div class="check-card check-card-features">
+        <p class="check-title">Good to know</p>
+        <ul class="check-list">
+          {% for line in feature_list %}<li><span class="check-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>{{ line }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <aside class="booking-aside">
+      <div class="price-card">
+        <p class="mono">Base rate</p>
+        <p class="price-card-amount">{{ from_price|money }}<span>includes {{ included_miles|floatformat:"0" }} miles</span></p>
+        <p class="price-card-note">Helpers, stairs and extra miles are added transparently on the booking page before you confirm.</p>
+        <a class="btn btn-primary btn-block" href="{{ nav.booking.url|default:'/book/' }}?truck={{ page.pricing_key }}">Build my quote <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="price-card-call" href="tel:{{ site_settings.phone_link }}"><span>Not sure this is the one?</span><strong>Ask dispatch</strong></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if other_trucks %}
+<section class="section section-tight other-services">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">Compare</p><h2 class="section-title">The rest of the fleet.</h2></div>
+      <div class="section-head-side"><a class="btn btn-outline btn-sm" href="{{ nav.fleet.url|default:'/fleet/' }}">All trucks &amp; rates <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="post-grid">
+      {% for t in other_trucks|slice:":3" %}
+      <article class="post-card">
+        <div class="post-media">{% picture t.hero_image "fill-760x480" alt=t.hero_image_alt %}<span class="post-cat cat-green">{{ t.capacity }}</span></div>
+        <div class="post-body">
+          <h3><a href="{{ t.url }}">{{ t.title }}</a></h3>
+          <p class="post-excerpt">{{ t.tagline }} {{ t.hero_intro }}</p>
+          <div class="post-author"><span>From {{ t.from_price|money }}</span><span class="post-read">See specs <span aria-hidden="true">→</span></span></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

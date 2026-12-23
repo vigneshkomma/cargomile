@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load home_tags %}
+{% block body_class %}page-blog{% endblock %}
+{% block content %}
+<section class="blog-hero">
+  <div class="container blog-hero-inner">
+    <div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>The Mile Marker</span></nav>
+      <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+      <h1 class="page-title">{{ page.hero_title }}</h1>
+      <p class="page-lead">{{ page.hero_intro }}</p>
+    </div>
+    <div class="issue-stamp" aria-hidden="true">
+      <span class="mono">The Mile Marker</span>
+      <strong>Vol. 01</strong>
+      <span class="issue-stamp-note">Notes from<br>Austin, Texas</span>
+      <span class="issue-stamp-line"></span>
+      <span class="mono">Est. 2016</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight blog-listing">
+  <div class="container">
+    <div class="blog-toolbar">
+      <div class="filter-chips" role="navigation" aria-label="Filter posts by category">
+        <a class="chip{% if not active_category and not query %} is-active{% endif %}" href="{{ page.url }}">All stories <span>{{ total_posts }}</span></a>
+        {% for row in categories %}
+        <a class="chip{% if active_category.pk == row.category.pk %} is-active{% endif %}" href="{{ page.url }}?category={{ row.category.slug }}">{{ row.category.name }} <span>{{ row.count }}</span></a>
+        {% endfor %}
+      </div>
+      <form class="blog-search" action="{{ page.url }}" method="get" role="search">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+        <label class="sr-only" for="blog-q">Search stories</label>
+        <input id="blog-q" type="search" name="q" value="{{ query }}" placeholder="Search stories…" autocomplete="off">
+        <button type="submit" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </form>
+    </div>
+
+    {% if active_category or query %}
+    <div class="filter-summary">
+      <p>{% if query %}Search results for “<strong>{{ query }}</strong>”{% else %}Stories in <strong>{{ active_category.name }}</strong>{% endif %} <span>· {{ page_obj.paginator.count }} article{{ page_obj.paginator.count|pluralize }}</span></p>
+      <a class="text-link" href="{{ page.url }}">Clear filters</a>
+    </div>
+    {% endif %}
+
+    {% if featured %}
+    <article class="featured-post">
+      <a class="featured-post-media" href="{{ featured.url }}" tabindex="-1" aria-hidden="true">
+        {% picture featured.hero_image "fill-1100x820" alt="" loading="eager" %}
+        <span class="featured-ribbon">Editor's pick</span>
+      </a>
+      <div class="featured-post-body">
+        <div class="post-meta"><span>{{ featured.category.name }}</span><span>{{ featured.date|date:"F j, Y" }}</span><span>{{ featured.reading_minutes }} min read</span></div>
+        <h2><a href="{{ featured.url }}">{{ featured.title }}</a></h2>
+        <p class="featured-post-excerpt">{{ featured.excerpt }}</p>
+        <div class="featured-author">
+          {% if featured.author.photo %}{% picture featured.author.photo "fill-96x96" alt="" %}{% endif %}
+          <div><strong>{{ featured.author_name }}</strong><span>{{ featured.author.role }}</span></div>
+        </div>
+        <a class="btn btn-ink" href="{{ featured.url }}">Read the story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </article>
+    {% endif %}
+
+    {% if posts %}
+    <div class="post-grid blog-grid">
+      {% for post in posts %}{% include "home/includes/post_card.html" with post=post %}{% endfor %}
+    </div>
+    {% elif not featured %}
+    <div class="empty-state">
+      <p class="mono">Nothing in the glovebox</p>
+      <h2>No stories matched that search.</h2>
+      <p>Try a different word, or browse everything we've written so far.</p>
+      <a class="btn btn-primary" href="{{ page.url }}">View all stories</a>
+    </div>
+    {% endif %}
+
+    {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Blog pages">
+      {% if page_obj.has_previous %}<a class="page-btn" href="?{% query_replace page=page_obj.previous_page_number %}#stories" aria-label="Previous page"><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg> Newer</a>{% endif %}
+      <span class="page-status">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="page-btn" href="?{% query_replace page=page_obj.next_page_number %}#stories">Older stories <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="newsletter-section" id="newsletter">
+  <div class="container newsletter-card">
+    <div>
+      <p class="eyebrow">The Mile Marker, by email</p>
+      <h2>{{ page.newsletter_title }}</h2>
+      <p>{{ page.newsletter_text }}</p>
+    </div>
+    <form class="newsletter-form" action="{% url 'newsletter_subscribe' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="newsletter-fields">
+        <label class="sr-only" for="news-email">Email address</label>
+        <input id="news-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <button class="btn btn-primary" type="submit">Send it my way <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+      <p class="newsletter-small">One email a month. Unsubscribe in one click. We never sell your info.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

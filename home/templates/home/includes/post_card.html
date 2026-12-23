@@ -1,0 +1,17 @@
+{% load home_tags %}
+<article class="post-card">
+  <div class="post-media">
+    {% picture post.hero_image "fill-800x500" alt=post.hero_image_alt %}
+    {% if post.category %}<span class="post-cat cat-{{ post.category.panel_color }}">{{ post.category.name }}</span>{% endif %}
+  </div>
+  <div class="post-body">
+    <div class="post-meta"><span>{{ post.date|date:"M j, Y" }}</span><span>{{ post.reading_minutes }} min read</span></div>
+    <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+    <p class="post-excerpt">{{ post.excerpt }}</p>
+    <div class="post-author">
+      {% if post.author.photo %}<span class="post-author-avatar">{% picture post.author.photo "fill-64x64" alt="" %}</span>{% endif %}
+      <span>{{ post.author_name }}</span>
+      <span class="post-read">Read <span aria-hidden="true">→</span></span>
+    </div>
+  </div>
+</article>

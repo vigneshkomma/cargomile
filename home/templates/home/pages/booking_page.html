@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags static home_tags %}
+{% block body_class %}page-booking{% endblock %}
+{% block content %}
+<section class="booking-top">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Book a truck</span></nav>
+    <div class="booking-top-row">
+      <div>
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }} <span class="serif">in about a minute.</span></h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+      </div>
+      <div class="booking-help">
+        <span class="mono">Rather book by phone?</span>
+        <a href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>
+        <p>{{ site_settings.hours_weekdays }} · {{ site_settings.hours_weekend }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="booking-section">
+  <div class="container booking-shell">
+    <form class="booking-form" id="booking-form" method="post" action="" novalidate data-booking-form data-estimate-url="{% url 'estimate_api' %}">
+      {% csrf_token %}
+      <div class="wizard-steps" role="tablist" aria-label="Booking progress">
+        <button type="button" class="wizard-tab is-active" data-step-tab="1" role="tab" aria-selected="true"><span>1</span><em>The job</em></button>
+        <button type="button" class="wizard-tab" data-step-tab="2" role="tab" aria-selected="false"><span>2</span><em>Route &amp; time</em></button>
+        <button type="button" class="wizard-tab" data-step-tab="3" role="tab" aria-selected="false"><span>3</span><em>Truck &amp; extras</em></button>
+        <button type="button" class="wizard-tab" data-step-tab="4" role="tab" aria-selected="false"><span>4</span><em>Your details</em></button>
+      </div>
+
+      <div class="wizard-progress" aria-hidden="true"><span data-wizard-progress></span></div>
+
+      {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+      {% endif %}
+
+      <!-- STEP 1 -->
+      <fieldset class="wizard-panel is-active" data-step="1">
+        <legend class="wizard-legend"><span class="mono">Step 1 of 4</span><h2>What are we moving?</h2><p>Pick the closest match. You can add the details in a note later.</p></legend>
+        {% if form.service.errors %}<p class="field-error">{{ form.service.errors.0 }}</p>{% endif %}
+        <div class="choice-grid service-choices">
+          {% for key, cfg in services.items %}
+          <label class="choice-card{% if booking_state.service == key %} is-selected{% endif %}">
+            <input type="radio" name="service" value="{{ key }}" data-service-option {% if booking_state.service == key %}checked{% endif %}>
+            <span class="choice-icon" aria-hidden="true"><svg class="icon"><use href="#i-{% if key == 'home_move' %}home{% elif key == 'delivery' %}sofa{% elif key == 'office_move' %}desk{% elif key == 'freight' %}pallet{% elif key == 'storage' %}box{% else %}tent{% endif %}"/></svg></span>
+            <span class="choice-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <strong>{{ cfg.label }}</strong>
+            <span class="choice-desc">{{ cfg.blurb }}</span>
+            <span class="choice-meta">Suggested: {{ cfg.default_truck|truck_label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="wizard-actions">
+          <span class="wizard-hint"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>About 30 seconds left</span>
+          <button type="button" class="btn btn-primary btn-lg" data-next-step>Next: route &amp; time <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 2 -->
+      <fieldset class="wizard-panel" data-step="2">
+        <legend class="wizard-legend"><span class="mono">Step 2 of 4</span><h2>Where are we headed?</h2><p>ZIP codes are enough for an accurate estimate. Street addresses help the crew on the day.</p></legend>
+        <div class="route-form-grid">
+          <div class="route-side">
+            <p class="route-side-label"><span class="route-dot start"></span>Pickup</p>
+            <div class="form-field"><label for="{{ form.pickup_address.id_for_label }}">Street address <span>(optional)</span></label>{{ form.pickup_address }}{% for e in form.pickup_address.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+            <div class="form-field"><label for="pickup_zip">ZIP code</label><input id="pickup_zip" type="text" name="pickup_zip" value="{{ booking_state.pickup_zip }}" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="78704" autocomplete="postal-code" data-zip-input="pickup">{% for e in form.pickup_zip.errors %}<p class="field-error">{{ e }}</p>{% endfor %}<p class="zip-city-hint" data-zip-hint="pickup"></p></div>
+          </div>
+          <div class="route-side">
+            <p class="route-side-label"><span class="route-dot end"></span>Drop-off</p>
+            <div class="form-field"><label for="{{ form.dropoff_address.id_for_label }}">Street address <span>(optional)</span></label>{{ form.dropoff_address }}{% for e in form.dropoff_address.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+            <div class="form-field"><label for="dropoff_zip">ZIP code</label><input id="dropoff_zip" type="text" name="dropoff_zip" value="{{ booking_state.dropoff_zip }}" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="78745" autocomplete="postal-code" data-zip-input="dropoff">{% for e in form.dropoff_zip.errors %}<p class="field-error">{{ e }}</p>{% endfor %}<p class="zip-city-hint" data-zip-hint="dropoff"></p></div>
+          </div>
+        </div>
+        <div class="form-row form-row-date">
+          <div class="form-field"><label for="move_date">Move date</label><input id="move_date" type="date" name="move_date" value="{{ booking_state.move_date }}" min="{{ today_iso }}" max="{{ max_date_iso }}" required>{% for e in form.move_date.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+          <div class="form-field"><label id="window-label">Arrival window</label><div class="pill-options" role="group" aria-labelledby="window-label">{% for value, label in arrival_windows %}<label class="pill-option"><input type="radio" name="arrival_window" value="{{ value }}"{% if booking_state.arrival_window == value %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>{% for e in form.arrival_window.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="wizard-actions">
+          <button type="button" class="btn btn-ghost" data-prev-step><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg>Back</button>
+          <button type="button" class="btn btn-primary btn-lg" data-next-step>Next: truck &amp; extras <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 3 -->
+      <fieldset class="wizard-panel" data-step="3">
+        <legend class="wizard-legend"><span class="mono">Step 3 of 4</span><h2>Pick your truck &amp; extras</h2><p>Not sure which truck? Keep our suggestion — you can size up any time before dispatch confirms.</p></legend>
+        <div class="truck-choices" role="radiogroup" aria-label="Truck size">
+          {% for key, cfg in trucks.items %}
+          <label class="truck-choice{% if booking_state.truck == key %} is-selected{% endif %}" data-truck-card="{{ key }}">
+            <input type="radio" name="truck" value="{{ key }}" data-truck-option {% if booking_state.truck == key %}checked{% endif %}>
+            <span class="truck-choice-top"><strong>{{ cfg.label }}</strong><span class="truck-radio" aria-hidden="true"></span></span>
+            <span class="truck-choice-price">From {{ cfg.base|money }}<em>+ {{ cfg.per_mile|money:2 }}/mi past {{ cfg.included_miles|floatformat:"0" }} mi</em></span>
+            <span class="truck-choice-specs">{{ cfg.capacity }} · {{ cfg.dimensions }}</span>
+            <span class="truck-choice-best">{{ cfg.best_for }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {% if form.truck.errors %}<p class="field-error">{{ form.truck.errors.0 }}</p>{% endif %}
+
+        <div class="extras-grid">
+          <div class="form-field"><label for="helpers">Helpers <span>(strong backs, $40–$45/hr)</span></label><select id="helpers" name="helpers" data-helpers-select>{% for value, label in helper_choices %}<option value="{{ value }}"{% if booking_state.helpers == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><p class="field-hint" data-helpers-hint>Two helpers is right for most one-bedroom moves.</p>{% for e in form.helpers.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+          <div class="form-field"><label for="stairs">Stair flights <span>at pickup or drop-off</span></label><select id="stairs" name="stairs">{% for value, label in stair_choices %}<option value="{{ value }}"{% if booking_state.stairs == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><p class="field-hint">No elevator? Count each half-flight as one.</p>{% for e in form.stairs.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        </div>
+
+        <div class="form-field">
+          <label>Packing supplies <span>(optional)</span></label>
+          <div class="supply-options">
+            {% for value, label in supply_choices %}
+            <label class="supply-option{% if booking_state.supplies == value %} is-selected{% endif %}"><input type="radio" name="supplies" value="{{ value }}" data-supply-option {% if booking_state.supplies == value %}checked{% endif %}><span class="supply-radio" aria-hidden="true"></span><span class="supply-name">{{ label }}</span><span class="supply-price">{% if value == "none" %}Free{% elif value == "starter" %}$39{% else %}$89{% endif %}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-field"><label for="{{ form.notes.id_for_label }}">Anything the crew should know? <span>(optional)</span></label>{{ form.notes }}<p class="field-hint">Gate codes, a piano, a narrow stairwell, loading-dock hours — anything that helps us show up prepared.</p>{% for e in form.notes.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+
+        <div class="wizard-actions">
+          <button type="button" class="btn btn-ghost" data-prev-step><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg>Back</button>
+          <button type="button" class="btn btn-primary btn-lg" data-next-step>Next: your details <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 4 -->
+      <fieldset class="wizard-panel" data-step="4">
+        <legend class="wizard-legend"><span class="mono">Step 4 of 4</span><h2>Last bit — who are we texting?</h2><p>We only use these details to confirm your booking and coordinate with your crew. No marketing spam.</p></legend>
+        <div class="form-field"><label for="{{ form.customer_name.id_for_label }}">Full name</label>{{ form.customer_name }}{% for e in form.customer_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        <div class="form-row">
+          <div class="form-field"><label for="{{ form.customer_email.id_for_label }}">Email</label>{{ form.customer_email }}{% for e in form.customer_email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+          <div class="form-field"><label for="{{ form.customer_phone.id_for_label }}">Mobile phone</label>{{ form.customer_phone }}{% for e in form.customer_phone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="review-box" data-review-box>
+          <p class="mono">Quick review</p>
+          <div class="review-lines" data-review-lines><p>Fill in your route above and your details will appear here.</p></div>
+        </div>
+        <div class="fine-print-box prose">{{ page.fine_print|richtext }}</div>
+        <label class="terms-field">{% if form.terms.errors %}<span class="field-error">{{ form.terms.errors.0 }}</span>{% endif %}{{ form.terms }}<span>{{ form.terms.label }}</span></label>
+        <div class="wizard-actions wizard-actions-final">
+          <button type="button" class="btn btn-ghost" data-prev-step><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg>Back</button>
+          <button type="submit" class="btn btn-primary btn-lg" data-submit-booking>Confirm booking request <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <p class="wizard-safe"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>No card needed today. You'll only pay a 20% deposit after a dispatcher confirms your truck.</p>
+      </fieldset>
+    </form>
+
+    <aside class="booking-aside booking-summary" aria-label="Your live estimate">
+      <div class="summary-card">
+        <div class="summary-head"><div><p class="mono">Your estimate</p><h2>Live quote</h2></div><span class="summary-live" data-summary-status><span class="avail-dot"></span>Updating live</span></div>
+        <div class="summary-route">
+          <div class="summary-route-row"><span class="route-dot start"></span><div><strong data-summary-pickup>Pickup ZIP</strong><span data-summary-service>Home move</span></div></div>
+          <div class="summary-route-line" aria-hidden="true"></div>
+          <div class="summary-route-row"><span class="route-dot end"></span><div><strong data-summary-dropoff>Drop-off ZIP</strong><span data-summary-distance>Add ZIPs for distance</span></div></div>
+        </div>
+        <dl class="summary-meta">
+          <div><dt>Truck</dt><dd data-summary-truck>16 ft box truck</dd></div>
+          <div><dt>Date</dt><dd data-summary-date>Choose a date</dd></div>
+          <div><dt>Window</dt><dd data-summary-window>8:00 – 10:00 am</dd></div>
+          <div><dt>Helpers &amp; stairs</dt><dd data-summary-crew>2 helpers</dd></div>
+        </dl>
+        <div class="summary-breakdown" data-summary-breakdown>
+          <p class="summary-placeholder">Enter your ZIP codes and a dispatcher-grade estimate appears right here. Every line, no surprises.</p>
+        </div>
+        <div class="summary-total" data-summary-total hidden>
+          <div><span>All-in estimate</span><strong data-summary-price>$0</strong></div>
+          <p><span>20% deposit after confirmation</span><span data-summary-deposit>$0</span></p>
+          <p><span>Balance due after delivery</span><span data-summary-balance>$0</span></p>
+        </div>
+        <p class="summary-note">{{ page.sidebar_note }}</p>
+      </div>
+      <ul class="summary-trust">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Flat price, locked before dispatch</strong><span>What we confirm is what you pay.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><div><strong>Free reschedule up to 24 hrs out</strong><span>Plans change. We get it.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><div><strong>Real dispatcher, real phone</strong><span><a href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a> · {{ site_settings.hours_weekdays }}</span></div></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+{{ pricing_config|json_script:"pricing-config" }}
+{{ booking_state|json_script:"booking-state" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'home/js/booking.js' %}" defer></script>{% endblock %}

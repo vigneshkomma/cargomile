@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-standard{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-simple page-hero-narrow">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>{{ page.title }}</span></nav>
+    <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+    <h1 class="page-title">{{ page.hero_title }}</h1>
+    <p class="page-lead">{{ page.hero_intro }}</p>
+    {% if page.last_updated %}<p class="last-updated">Last updated {{ page.last_updated|date:"F j, Y" }}</p>{% endif %}
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="container standard-grid">
+    <div class="prose standard-prose">{% for block in page.body %}{% include_block block %}{% endfor %}</div>
+    <aside class="booking-aside">
+      <div class="aside-trust">
+        <p class="mono">Questions about this policy?</p>
+        <p>Email <a class="text-link" href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a> or call dispatch at <a class="text-link" href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>. A real person will walk you through it.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load home_tags %}
+<figure class="prose-figure{% if value.wide %} is-wide{% endif %}">
+  {% picture value.image "fill-1100x700" alt=value.caption %}
+  {% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}
+</figure>

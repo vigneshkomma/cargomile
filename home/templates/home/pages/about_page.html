@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-about{% endblock %}
+{% block content %}
+<section class="page-hero about-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>About us</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }}</h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Book a truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="#team">Meet the crew</a>
+        </div>
+      </div>
+      <div class="manifesto-wrap">
+        <div class="manifesto-card">
+          <p class="mono">The Monday huddle pledge</p>
+          <p class="manifesto-line">Answer the phone.</p>
+          <p class="manifesto-line">Show up <em>early.</em></p>
+          <p class="manifesto-line">Quote it like it's <em>our own money.</em></p>
+          <div class="manifesto-sign"><span>— Ray Delgado, founder</span><span class="manifesto-doodle" aria-hidden="true">Cargomile, est. 2016</span></div>
+        </div>
+        <div class="manifesto-ticket" aria-hidden="true"><span class="mono">No. 001</span><span>Truck 1 → still rolling</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section about-story">
+  <div class="container about-story-grid">
+    <div class="about-story-visual">
+      <figure class="about-story-photo">{% picture page.story_image "fill-900x1060" alt=page.story_image_alt %}</figure>
+      <div class="about-year-badge"><strong>{{ page.story_badge_value }}</strong><span>{{ page.story_badge_label }}</span></div>
+      {% if page.story_image_caption %}<p class="about-story-caption">{{ page.story_image_caption }}</p>{% endif %}
+    </div>
+    <div class="about-story-copy prose">
+      <p class="eyebrow">{{ page.story_eyebrow }}</p>
+      <h2 class="section-title">{{ page.story_title }}</h2>
+      <p class="about-lede">{{ page.story_lede }}</p>
+      {{ page.story_body|richtext }}
+    </div>
+  </div>
+</section>
+
+<section class="about-stats">
+  <div class="container about-stats-grid">
+    {% for stat in page.stats.all %}
+    <div class="about-stat"><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section values-section">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">How we work</p><h2 class="section-title">{{ page.values_title }}</h2></div>
+      <p class="section-intro">{{ page.values_intro }}</p>
+    </div>
+    <div class="values-grid">
+      {% for value in page.values.all %}
+      <article class="value-card">
+        <span class="value-num">0{{ forloop.counter }}</span>
+        <h3>{{ value.title }}</h3>
+        <p>{{ value.text }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section team-section" id="team">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">The people behind the trucks</p><h2 class="section-title">{{ page.team_title }}</h2></div>
+      <p class="section-intro">{{ page.team_intro }}</p>
+    </div>
+    <div class="team-grid">
+      {% for member in page.team_members.all %}
+      <article class="team-card">
+        <div class="team-photo">{% picture member.photo "fill-700x780" alt=member.name %}<span class="team-role">{{ member.role }}</span></div>
+        <div class="team-body">
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.bio }}</p>
+          {% if member.fun_fact %}<p class="team-fact"><span class="mono">Off the clock</span>{{ member.fun_fact }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

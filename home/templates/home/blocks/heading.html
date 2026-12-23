@@ -1,0 +1,1 @@
+{% if value.level == "h3" %}<h3 class="prose-h3"{% if value.anchor %} id="{{ value.anchor }}"{% endif %}>{{ value.text }}</h3>{% else %}<h2 class="prose-h2"{% if value.anchor %} id="{{ value.anchor }}"{% endif %}>{{ value.text }}</h2>{% endif %}

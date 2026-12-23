@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags home_tags %}
+{% block body_class %}page-home{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for faq in faqs %}{"@type":"Question","name":"{{ faq.question|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ faq.answer|striptags|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow hero-eyebrow">{{ page.hero_eyebrow }}</p>
+      <h1 class="hero-title">
+        <span class="hero-line">{{ page.hero_title }}</span>
+        <span class="hero-highlight">{{ page.hero_highlight }}</span>
+      </h1>
+      <p class="hero-intro">{{ page.hero_intro }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#quick-quote">Get an instant estimate <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline btn-lg" href="#how-it-works">See how it works</a>
+      </div>
+      <p class="hero-micro"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ page.hero_microcopy }}</p>
+      <div class="hero-proof">
+        <div class="avatar-stack" aria-hidden="true">
+          {% for t in testimonials|slice:":4" %}{% if t.avatar %}{% picture t.avatar "fill-96x96" alt="" %}{% endif %}{% endfor %}
+        </div>
+        <p class="hero-proof-text"><strong><span class="stars" aria-hidden="true">★★★★★</span> {{ site_settings.google_rating|default:"4.9" }} from {{ site_settings.review_count|default:"412" }} neighbors</strong><span class="hero-proof-sub">{{ site_settings.founded_year|default:"2016" }} · locally owned · {{ site_settings.insurance_line|default:"fully insured" }}</span></p>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <figure class="hero-photo">
+        {% picture page.hero_image "fill-1100x880" alt=page.hero_image_alt css_class="hero-img" loading="eager" fetchpriority="high" %}
+      </figure>
+      {% if hero_people_image %}<figure class="hero-photo-inset">{% picture hero_people_image "fill-420x320" alt="A Cargomile mover carrying a wrapped sofa to the truck" %}<figcaption>Real crew. Real trucks. Every job.</figcaption></figure>{% endif %}
+      <div class="hero-rating" aria-label="Rated 4.9 out of 5">
+        <span class="hero-rating-num">{{ site_settings.google_rating|default:"4.9" }}</span>
+        <span class="hero-rating-copy"><span class="stars" aria-hidden="true">★★★★★</span><strong>{{ site_settings.review_count|default:"412" }} Google reviews</strong></span>
+      </div>
+      <div class="hero-tag">
+        <p class="hero-tag-top"><span class="avail-dot" aria-hidden="true"></span>Trucks available {{ next_opening }}</p>
+        <p class="hero-tag-title">Next opening: {{ next_opening }}, 8–10 am</p>
+        <p class="hero-tag-sub">3 slots left on the board · real-time dispatch</p>
+      </div>
+      {% if page.hero_image_tag %}<p class="hero-photo-tag">{{ page.hero_image_tag }}</p>{% endif %}
+      <div class="hero-seal" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><defs><path id="seal-path" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs><text fill="#fff9f2" font-family="DM Mono, monospace" font-size="8.4" letter-spacing="1.55"><textPath href="#seal-path" startOffset="0%">VETTED CREWS · OWN TRUCKS · SINCE 2016 · </textPath></text></svg>
+        <span class="seal-center"><svg class="icon"><use href="#i-truck"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container quick-quote-wrap" id="quick-quote">
+    <form class="quick-quote" action="{{ nav.booking.url|default:'/book/' }}" method="get" data-quick-quote>
+      <div class="quick-quote-head">
+        <strong>What are we moving?</strong>
+        <span class="mono">Flat estimate in ~30 seconds · no email required</span>
+      </div>
+      <div class="qq-field">
+        <label for="qq-service">I need</label>
+        <select id="qq-service" name="service">
+          {% for key, cfg in quote_services.items %}<option value="{{ key }}"{% if key == "home_move" %} selected{% endif %}>{{ cfg.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="qq-field">
+        <label for="qq-pickup">Pickup ZIP</label>
+        <input id="qq-pickup" name="pickup_zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="78704" autocomplete="postal-code">
+      </div>
+      <div class="qq-field">
+        <label for="qq-dropoff">Drop-off ZIP</label>
+        <input id="qq-dropoff" name="dropoff_zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="78745" autocomplete="postal-code">
+      </div>
+      <button class="btn btn-primary" type="submit">See my price <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </form>
+  </div>
+</section>
+
+<section class="stats-strip" aria-label="Cargomile by the numbers">
+  <div class="container stats-grid">
+    {% for stat in page.stats.all %}
+    <div class="stat-item"><p class="stat-value">{{ stat.value }}</p><p class="stat-label">{{ stat.label }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if page.partners.all %}
+<section class="partners" aria-label="Businesses we work with">
+  <div class="container partners-inner">
+    <p class="partners-label">{{ page.partners_label }}</p>
+    <div class="partners-list">
+      {% for partner in page.partners.all %}
+      <div class="partner"><span class="partner-name">{{ partner.name }}</span>{% if partner.note %}<span class="partner-note">{{ partner.note }}</span>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section process" id="how-it-works">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{{ page.process_eyebrow }}</p>
+        <h2 class="section-title">{{ page.process_title }}</h2>
+      </div>
+      <p class="section-intro">{{ page.process_intro }}</p>
+    </div>
+    <div class="steps-grid">
+      {% for step in page.steps.all %}
+      <article class="step-card">
+        <span class="step-num">0{{ forloop.counter }}</span>
+        <h3 class="step-title">{{ step.title }}</h3>
+        <p class="step-text">{{ step.text }}</p>
+        {% if forloop.first %}<span class="step-tag">Takes about a minute</span>{% elif forloop.counter == 2 %}<span class="step-tag">No card needed yet</span>{% else %}<span class="step-tag">Text updates from your crew lead</span>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section services-section" id="services">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{{ page.services_eyebrow }}</p>
+        <h2 class="section-title">{{ page.services_title }}</h2>
+      </div>
+      <div class="section-head-side">
+        <p class="section-intro" style="margin-top:0">{{ page.services_intro }}</p>
+        <p style="margin-top:16px"><a class="text-link" href="{{ nav.services.url|default:'/services/' }}">Compare all services <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+    <div class="services-grid">
+      {% for service in services %}
+      <article class="service-card{% if forloop.first %} is-featured{% endif %}">
+        {% if forloop.first %}<span class="service-badge">Most booked</span>{% endif %}
+        <div class="service-media">
+          {% picture service.hero_image "fill-900x760" alt=service.hero_image_alt %}
+        </div>
+        <div class="service-body">
+          <span class="service-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ service.icon }}"/></svg></span>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.short_description }}</p>
+          <div class="service-foot">
+            <p class="service-price"><strong>From {{ service.starting_price|money }}</strong>{{ service.price_unit }}</p>
+            <span class="service-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up"/></svg></span>
+          </div>
+        </div>
+        <a class="stretched-link" href="{{ service.url }}" aria-label="{{ service.title }} — learn more and get a quote"></a>
+      </article>
+      {% endfor %}
+      <article class="service-cta-tile">
+        <div>
+          <p class="mono">Not sure what fits?</p>
+          <h3>Tell us what you're moving. We'll pick the truck.</h3>
+        </div>
+        <a class="btn btn-ink btn-sm" href="{{ nav.contact.url|default:'/contact/' }}">Ask dispatch <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section fleet-section" id="fleet">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow on-dark">{{ page.fleet_eyebrow }}</p>
+        <h2 class="section-title">{{ page.fleet_title }}</h2>
+      </div>
+      <div class="section-head-side">
+        <p class="section-intro">{{ page.fleet_intro }}</p>
+        <p style="margin-top:16px"><a class="text-link" href="{{ nav.fleet.url|default:'/fleet/' }}">Compare trucks &amp; rates <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+    <div class="fleet-grid">
+      {% for truck in trucks %}
+      <article class="fleet-card">
+        <div class="fleet-media">
+          {% picture truck.hero_image "fill-600x450" alt=truck.hero_image_alt %}
+          {% if truck.badge %}<span class="fleet-badge">{{ truck.badge }}</span>{% endif %}
+        </div>
+        <div class="fleet-body">
+          <h3>{{ truck.title }}</h3>
+          <p class="fleet-tagline">{{ truck.tagline }}</p>
+          <div class="fleet-specs">
+            <span><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>{{ truck.capacity }}</span>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg>{{ truck.dimensions }}</span>
+          </div>
+          <div class="fleet-price">
+            <div><strong>From {{ truck.from_price|money }}</strong><small>+ mileage · helpers optional</small></div>
+            <span class="fleet-link" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up"/></svg></span>
+          </div>
+        </div>
+        <a class="stretched-link" href="{{ truck.url }}" aria-label="{{ truck.title }} — specs and rates"></a>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="fleet-foot">
+      <p>Every truck includes blankets, straps, dollies and a vetted driver. Fuel and standard mileage are in the price.</p>
+      <p><a class="text-link" href="{{ nav.fleet.url|default:'/fleet/' }}">See the full fleet guide</a> &nbsp;or&nbsp; <a class="text-link" href="{{ nav.booking.url|default:'/book/' }}">get an instant price →</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section why-section" id="why">
+  <div class="container why-grid">
+    <div class="why-visual">
+      <figure class="why-photo">{% picture page.why_image "fill-900x1040" alt=page.why_image_alt %}</figure>
+      <div class="why-badge"><div><strong>{{ page.why_badge_value }}</strong><span>{{ page.why_badge_label }}</span></div></div>
+      <p class="why-note">“Early is on time. On time is late.” — Ray, founder</p>
+    </div>
+    <div class="why-copy">
+      <p class="eyebrow">{{ page.why_eyebrow }}</p>
+      <h2 class="section-title">{{ page.why_title }}</h2>
+      <p class="section-intro">{{ page.why_intro }}</p>
+      <div class="why-points">
+        {% for point in page.why_points.all %}
+        <div class="why-point">
+          <span class="why-point-num">0{{ forloop.counter }}</span>
+          <div><h3>{{ point.title }}</h3><p>{{ point.text }}</p></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reviews-section" id="reviews">
+  <div class="container">
+    <div class="reviews-head">
+      <div>
+        <p class="eyebrow">{{ page.reviews_eyebrow }}</p>
+        <h2 class="section-title">{{ page.reviews_title }}</h2>
+        <p class="section-intro">{{ page.reviews_intro }}</p>
+      </div>
+      <div class="rating-block">
+        <strong>{{ site_settings.google_rating|default:"4.9" }}</strong>
+        <div><span class="stars" aria-hidden="true">★★★★★</span><small>{{ site_settings.review_count|default:"412" }} reviews across Google, Yelp &amp; Facebook</small></div>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      {% for t in testimonials %}
+      <article class="review-card{% if forloop.first %} is-featured{% endif %}">
+        <div class="stars" aria-label="{{ t.rating }} out of 5 stars">{% for i in "12345"|make_list %}{% if forloop.counter <= t.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <blockquote class="review-quote">“{{ t.quote }}”</blockquote>
+        <div class="review-meta">
+          <span class="review-avatar">{% if t.avatar %}{% picture t.avatar "fill-96x96" alt="" %}{% else %}{{ t.initials }}{% endif %}</span>
+          <div><p class="review-name">{{ t.customer_name }}</p><p class="review-detail">{{ t.detail }}</p></div>
+          <span class="review-source">{{ t.source }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section coverage-section" id="coverage">
+  <div class="container coverage-grid">
+    <div class="map-card">
+      <svg viewBox="0 0 560 440" role="img" aria-label="Stylized map of Central Texas showing towns served from Cargomile's Austin yard">
+        <rect width="560" height="440" rx="16" fill="#eef4fb"/>
+        <path d="M0 60 C90 30 170 55 230 95 C285 132 330 110 390 70 C450 30 520 25 560 50 L560 0 L0 0Z" fill="#dce8f6"/>
+        <path d="M360 295 C420 270 480 300 560 280 L560 440 L330 440 C310 390 330 330 360 295Z" fill="#e3edf9"/>
+        <path d="M0 250 C60 225 120 245 160 290 C190 325 200 380 170 440 L0 440Z" fill="#dce8f6"/>
+        <!-- Colorado River chain -->
+        <path d="M-10 182 C45 150 75 128 118 140 C168 154 184 196 232 198 C274 200 292 188 322 202 C356 218 380 224 418 208 C460 192 502 200 572 176" fill="none" stroke="#b7d3f4" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+        <path d="M70 136 C92 122 108 118 136 126 C154 132 160 146 142 156 C120 166 90 160 70 136Z" fill="#b7d3f4" opacity=".7"/>
+        <text x="44" y="208" font-family="DM Mono, monospace" font-size="8.2" fill="#4b6f9e" letter-spacing="1.2">COLORADO RIVER</text>
+        <!-- Roads -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M336 16 C328 80 316 128 312 178 C306 250 296 320 302 432" stroke="#ffffff" stroke-width="9"/>
+          <path d="M336 16 C328 80 316 128 312 178 C306 250 296 320 302 432" stroke="#16271f" stroke-width="1.4" stroke-dasharray="2 8" opacity=".45"/>
+          <path d="M430 34 C400 95 356 128 326 170 C296 212 252 250 212 290 C188 315 152 356 116 398" stroke="#ffffff" stroke-width="6"/>
+          <path d="M214 92 C240 140 252 186 268 226 C282 262 312 294 346 330" stroke="#ffffff" stroke-width="5"/>
+          <path d="M22 288 C100 282 178 280 252 282 C320 284 392 300 466 356" stroke="#ffffff" stroke-width="6"/>
+          <path d="M438 144 C424 220 414 320 426 430" stroke="#9ec5ff" stroke-width="5" opacity=".8"/>
+        </g>
+        <g font-family="DM Mono, monospace" font-size="8" fill="#6c6a60" letter-spacing=".8">
+          <text x="340" y="92" transform="rotate(-80 340 92)">I-35</text>
+          <text x="408" y="120" transform="rotate(-50 408 120)">US-183</text>
+          <text x="102" y="276" transform="rotate(2 102 276)">SH-71</text>
+          <text x="436" y="280" transform="rotate(82 436 280)">SH-130</text>
+        </g>
+        <!-- Town pins -->
+        <g font-family="DM Sans, sans-serif" font-size="11.5" font-weight="600" fill="#0b1f3a">
+          <g><circle cx="326" cy="48" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="338" y="52">Georgetown</text></g>
+          <g><circle cx="230" cy="98" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="118" y="94">Cedar Park</text></g>
+          <g><circle cx="348" cy="108" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="360" y="106">Round Rock</text></g>
+          <g><circle cx="386" cy="140" r="5" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="398" y="140">Pflugerville</text></g>
+          <g><circle cx="136" cy="212" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="40" y="230">Lakeway</text><text x="66" y="242" font-size="9.5" font-weight="400" fill="#5e6a61">Bee Cave · Westlake</text></g>
+          <g><circle cx="212" cy="302" r="5.5" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="150" y="326">Dripping Springs</text></g>
+          <g><circle cx="326" cy="286" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="342" y="288">Buda</text></g>
+          <g><circle cx="312" cy="330" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="326" y="336">Kyle</text></g>
+          <g><circle cx="304" cy="388" r="6" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="318" y="392">San Marcos</text></g>
+          <g><circle cx="452" cy="326" r="5.5" fill="#0d5bd7" stroke="#ffffff" stroke-width="2"/><text x="462" y="330">Bastrop</text></g>
+          <g><circle cx="58" cy="270" r="5" fill="#ffffff" stroke="#0b1f3a" stroke-width="2"/><text x="26" y="294" font-weight="500">Marble Falls</text></g>
+        </g>
+        <!-- Austin HQ -->
+        <g>
+          <circle cx="310" cy="206" r="28" fill="#0a2547" opacity=".12"/>
+          <circle cx="310" cy="206" r="18" fill="#0a2547" opacity=".2"/>
+          <circle cx="310" cy="206" r="10" fill="#0a2547" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="310" cy="206" r="3" fill="#9ec5ff"/>
+          <g transform="translate(258 180)">
+            <rect width="86" height="34" rx="10" fill="#0a2547"/>
+            <text x="14" y="16" font-family="DM Mono, monospace" font-size="7.5" fill="#9ec5ff" letter-spacing="1.4">HOME BASE</text>
+            <text x="14" y="27" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="700" fill="#ffffff" letter-spacing=".4">AUSTIN, TX</text>
+          </g>
+        </g>
+        <!-- Compass -->
+        <g transform="translate(512 44)">
+          <circle r="21" fill="#ffffff" stroke="#0b1f3a" stroke-width="1.4"/>
+          <path d="M0 -13 5 3 0 0 -5 3Z" fill="#0d5bd7"/>
+          <text x="-4" y="16" font-family="DM Mono, monospace" font-size="7" fill="#0b1f3a">N</text>
+        </g>
+      </svg>
+      <div class="map-caption"><span>{{ page.coverage_eyebrow }} · Central Texas</span><span class="map-legend"><span class="legend-dot"></span>Daily routes from our yard</span></div>
+    </div>
+    <div class="coverage-copy">
+      <p class="eyebrow">{{ page.coverage_eyebrow }}</p>
+      <h2 class="section-title">{{ page.coverage_title }}</h2>
+      <p class="section-intro">{{ page.coverage_intro }}</p>
+      <div class="coverage-areas">
+        {% for area in coverage_areas %}<span class="area-chip{% if not area.core %} is-extra{% endif %}">{{ area.name }}</span>{% endfor %}
+      </div>
+      <form class="zip-check" data-zip-check novalidate>
+        <label for="home-zip">Are we in your neighborhood? Type your ZIP</label>
+        <div class="zip-check-row">
+          <input id="home-zip" name="zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 78704" aria-describedby="home-zip-result">
+          <button class="btn btn-ink" type="submit">Check ZIP</button>
+        </div>
+        <p class="zip-result" id="home-zip-result" data-zip-result role="status" aria-live="polite"></p>
+      </form>
+      <p class="coverage-link"><a class="text-link" href="{{ nav.coverage.url|default:'/service-area/' }}">See all service areas &amp; long-distance routes <span aria-hidden="true">→</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-section" id="faq">
+  <div class="container faq-grid">
+    <div class="faq-aside">
+      <p class="eyebrow">{{ page.faq_eyebrow }}</p>
+      <h2 class="section-title">{{ page.faq_title }}</h2>
+      <div class="faq-call">
+        <h3>Rather just ask a person?</h3>
+        <p>Dispatch is answered by a real Austin human, seven days a week. No phone tree, no hold music.</p>
+        <a class="btn btn-light btn-sm" href="tel:{{ site_settings.phone_link }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{{ site_settings.phone }}</a>
+      </div>
+      <p style="margin-top:20px"><a class="text-link" href="{{ nav.faq.url|default:'/faq/' }}">Read all questions <span aria-hidden="true">→</span></a></p>
+    </div>
+    <div class="accordion">
+      {% for faq in faqs %}
+      <details class="accordion-item"{% if forloop.first %} open{% endif %}>
+        <summary>{{ faq.question }}<span class="accordion-icon" aria-hidden="true"></span></summary>
+        <div class="accordion-body">{{ faq.answer|richtext }}</div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section blog-teaser" id="blog">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The Mile Marker</p>
+        <h2 class="section-title">Notes from the road (and a few shortcuts).</h2>
+      </div>
+      <div class="section-head-side"><a class="btn btn-outline" href="{{ nav.blog.url|default:'/blog/' }}">Read all stories <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="post-grid">
+      {% for post in posts %}
+      {% include "home/includes/post_card.html" with post=post %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-copy">
+        <p class="eyebrow">No pressure, no rental counter</p>
+        <h2 class="cta-title">{{ page.cta_title }} <span class="serif">{{ page.cta_highlight }}</span></h2>
+        <p class="cta-text">{{ page.cta_text }}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-ink btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Book a truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="cta-call" href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>
+        <p class="cta-note">{{ page.cta_note }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

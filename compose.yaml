@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: "demo-only-change-me-in-production"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,[::1]"
+      DJANGO_DB_PATH: "/app/data/db.sqlite3"
+      DJANGO_MEDIA_ROOT: "/app/media"
+      WAGTAILADMIN_BASE_URL: "http://localhost:8000"
+      SEED_DEMO: "auto"
+      WEB_CONCURRENCY: "2"
+    volumes:
+      - cargomile_data:/app/data
+      - cargomile_media:/app/media
+    restart: unless-stopped
+
+volumes:
+  cargomile_data:
+  cargomile_media:

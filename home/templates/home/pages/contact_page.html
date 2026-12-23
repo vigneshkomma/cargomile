@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load home_tags %}
+{% block body_class %}page-contact{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-simple">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
+    <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+    <h1 class="page-title">{{ page.hero_title }}</h1>
+    <p class="page-lead">{{ page.hero_intro }}</p>
+  </div>
+</section>
+
+<section class="section section-tight" id="message-sent">
+  <div class="container contact-grid">
+    <div class="contact-form-card">
+      <div class="contact-form-head">
+        <h2>{{ page.form_title }}</h2>
+        <p>{{ page.form_intro }}</p>
+      </div>
+      <form class="site-form" method="post" novalidate>
+        {% csrf_token %}
+        {{ form.website }}
+        {% if form.non_field_errors %}<div class="form-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+        <div class="form-row">
+          <div class="form-field"><label for="{{ form.name.id_for_label }}">Your name</label>{{ form.name }}{% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+          <div class="form-field"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label for="{{ form.phone.id_for_label }}">Phone <span>(optional)</span></label>{{ form.phone }}{% for e in form.phone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+          <div class="form-field"><label for="{{ form.topic.id_for_label }}">What's it about?</label>{{ form.topic }}{% for e in form.topic.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form-field"><label for="{{ form.company.id_for_label }}">Company <span>(if relevant)</span></label>{{ form.company }}{% for e in form.company.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        <div class="form-field"><label for="{{ form.message.id_for_label }}">How can we help?</label>{{ form.message }}{% for e in form.message.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        <div class="form-submit-row">
+          <button class="btn btn-primary btn-lg" type="submit">Send it to dispatch <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="form-small">{{ page.response_note }}</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="contact-side">
+      <div class="contact-card contact-card-dark">
+        <p class="mono">Fastest way</p>
+        <a class="contact-big" href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a>
+        <p>{{ site_settings.dispatch_note }}</p>
+        <dl class="contact-hours"><div><dt>Weekdays</dt><dd>{{ site_settings.hours_weekdays }}</dd></div><div><dt>Weekends</dt><dd>{{ site_settings.hours_weekend }}</dd></div></dl>
+      </div>
+      <div class="contact-card">
+        <p class="mono">Email &amp; yard</p>
+        <ul class="contact-lines">
+          <li><span>General</span><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></li>
+          <li><span>Dispatch</span><a href="mailto:{{ site_settings.dispatch_email }}">{{ site_settings.dispatch_email }}</a></li>
+          <li><span>Yard</span><address>{{ site_settings.street_address }}<br>{{ site_settings.city }}, {{ site_settings.state }} {{ site_settings.zip_code }}</address></li>
+        </ul>
+        <p class="contact-map-caption">{{ page.map_caption }}</p>
+        <div class="mini-map" aria-hidden="true">
+          <svg viewBox="0 0 420 170"><rect width="420" height="170" rx="12" fill="#eef4fb"/><path d="M-10 42 C90 20 160 72 240 60 C300 52 360 24 430 36" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M150 -10 C160 40 176 100 208 180" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M-10 130 C90 102 220 150 430 116" fill="none" stroke="#ffffff" stroke-width="7"/><path d="M-10 72 C70 60 120 82 190 74 C250 68 280 78 330 88 C370 96 400 90 430 84" fill="none" stroke="#b7d3f4" stroke-width="6" opacity=".7"/><circle cx="202" cy="92" r="22" fill="#0a2547" opacity=".14"/><circle cx="202" cy="92" r="10" fill="#0d5bd7" stroke="#ffffff" stroke-width="3"/><rect x="220" y="68" width="106" height="30" rx="9" fill="#0a2547"/><text x="232" y="87" font-family="DM Mono, monospace" font-size="9" fill="#ffffff" letter-spacing="1">THE YARD · ATX</text></svg>
+        </div>
+      </div>
+      <div class="contact-credentials">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        <div><strong>Licensed, bonded and properly insured</strong><span>{{ site_settings.license_line }} · {{ site_settings.insurance_line }}</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

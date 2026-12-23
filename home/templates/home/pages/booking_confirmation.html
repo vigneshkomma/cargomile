@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block title %}Booking received · {{ booking.reference }} · Cargomile{% endblock %}
+{% block meta_description %}Your Cargomile booking request has been received. Keep your reference handy — dispatch will confirm your truck shortly.{% endblock %}
+{% block body_class %}page-confirmation{% endblock %}
+{% block content %}
+<section class="confirm-hero">
+  <div class="container confirm-hero-inner">
+    <div class="confirm-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></div>
+    <p class="eyebrow">Request received · {{ booking.reference }}</p>
+    <h1>You're on the board, {{ booking.customer_name|cut:" "|slice:":1" }}<span class="serif">.</span></h1>
+    <p class="confirm-lead">We've sent the details to dispatch. A real person will confirm your truck by text or email — usually within 15 minutes during dispatch hours.</p>
+    <div class="confirm-ref"><span class="mono">Your reference</span><strong id="booking-ref">{{ booking.reference }}</strong><button class="copy-btn" type="button" data-copy-text="{{ booking.reference }}">Copy</button></div>
+  </div>
+</section>
+
+<section class="section section-tight confirm-body">
+  <div class="container confirm-grid">
+    <div class="confirm-main">
+      <div class="confirm-route-card">
+        <div class="confirm-card-head"><p class="mono">The job</p><span class="status-pill status-{{ booking.status }}">{{ booking.get_status_display }}</span></div>
+        <div class="route-line">
+          <div class="route-stop"><span class="route-dot start"></span><div><span class="mono">Pickup · {{ booking.window_label }}</span><strong>{{ booking.pickup_address|default:"Pickup address to confirm" }}</strong><span>{{ booking.pickup_place }}</span></div></div>
+          <div class="route-divider" aria-hidden="true"><span></span><em>{{ booking.distance_miles }} mi</em><span></span></div>
+          <div class="route-stop"><span class="route-dot end"></span><div><span class="mono">Drop-off</span><strong>{{ booking.dropoff_address|default:"Drop-off address to confirm" }}</strong><span>{{ booking.dropoff_place }}</span></div></div>
+        </div>
+        <dl class="confirm-facts">
+          <div><dt>Date</dt><dd>{{ booking.move_date|date:"l, F j, Y" }}</dd></div>
+          <div><dt>Service</dt><dd>{{ booking.get_service_display }}</dd></div>
+          <div><dt>Truck</dt><dd>{{ booking.get_truck_display }}</dd></div>
+          <div><dt>Crew</dt><dd>{% if booking.helpers %}{{ booking.helpers }} helper{{ booking.helpers|pluralize }}{% else %}Driver only{% endif %}{% if booking.stairs %} · {{ booking.stairs }} stair flight{{ booking.stairs|pluralize }}{% endif %}</dd></div>
+          <div><dt>Supplies</dt><dd>{{ booking.supplies_label }}</dd></div>
+          <div><dt>Booked for</dt><dd>{{ booking.customer_name }} · {{ booking.customer_email }}</dd></div>
+        </dl>
+        {% if booking.notes %}<div class="confirm-notes"><span class="mono">Your note to the crew</span><p>{{ booking.notes }}</p></div>{% endif %}
+      </div>
+
+      <div class="confirm-next">
+        <h2>What happens next</h2>
+        <ol class="confirm-steps">
+          {% for step in steps %}
+          <li><span class="confirm-step-num">0{{ step.n }}</span><div><strong>{{ step.title }}</strong><p>{{ step.text }}</p></div></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+
+    <aside class="confirm-side">
+      <div class="price-card confirm-price">
+        <p class="mono">Your flat estimate</p>
+        <p class="price-card-amount">{{ booking.total_amount|money }}<span>all-in</span></p>
+        <dl class="price-breakdown">
+          <div><dt>Base rate · {{ booking.get_truck_display }}</dt><dd>{{ booking.base_amount|money }}</dd></div>
+          <div><dt>Mileage · {{ booking.distance_miles }} mi</dt><dd>{{ booking.mileage_amount|money }}</dd></div>
+          {% if booking.helper_amount %}<div><dt>Helpers ({{ booking.helpers }})</dt><dd>{{ booking.helper_amount|money }}</dd></div>{% endif %}
+          {% if booking.stairs_amount %}<div><dt>Stairs</dt><dd>{{ booking.stairs_amount|money }}</dd></div>{% endif %}
+          {% if booking.supplies_amount %}<div><dt>Supplies</dt><dd>{{ booking.supplies_amount|money }}</dd></div>{% endif %}
+          <div class="price-total"><dt>Total</dt><dd>{{ booking.total_amount|money }}</dd></div>
+          <div><dt>Deposit to confirm (20%)</dt><dd>{{ booking.deposit_amount|money }}</dd></div>
+          <div><dt>Balance after delivery</dt><dd>{{ booking.balance_amount|money }}</dd></div>
+        </dl>
+        <p class="price-card-fine">No payment has been taken yet. We'll text a secure deposit link as soon as dispatch confirms your truck.</p>
+        <a class="btn btn-primary btn-block" href="{{ calendar_url }}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Add to calendar (.ics)</a>
+        <a class="btn btn-outline btn-block" style="margin-top:10px" href="{{ nav.tracking.url|default:'/track/' }}">Track this booking</a>
+      </div>
+      <div class="aside-trust">
+        <p class="mono">Need to change something?</p>
+        <p>Call dispatch at <a class="text-link" href="tel:{{ site_settings.phone_link }}">{{ site_settings.phone }}</a> and mention <strong>{{ booking.reference }}</strong>. Free reschedules up to 24 hours before your window.</p>
+      </div>
+      <p class="demo-note"><strong>Portfolio demo:</strong> this is a real saved booking in the demo database, but no email, text or payment was sent.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

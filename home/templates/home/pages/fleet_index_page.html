@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags home_tags %}
+{% block body_class %}page-fleet{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Our fleet</span></nav>
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        <p class="eyebrow">{{ page.hero_eyebrow }}</p>
+        <h1 class="page-title">{{ page.hero_title }}</h1>
+        <p class="page-lead">{{ page.hero_intro }}</p>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-lg" href="{{ nav.booking.url|default:'/book/' }}">Get an instant estimate <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="#fleet-list">Compare trucks</a>
+        </div>
+      </div>
+      <figure class="page-hero-photo tilt-right">
+        {% picture page.hero_image "fill-900x680" alt=page.hero_image_alt loading="eager" %}
+        <figcaption class="photo-sticker"><span class="avail-dot"></span>12 trucks in our own fleet · maintained in-house</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight" id="fleet-list">
+  <div class="container">
+    <div class="list-intro"><h2 class="section-title">{{ page.intro_heading }}</h2><p class="section-intro">{{ page.rate_note }}</p></div>
+    <div class="fleet-detail-list">
+      {% for truck in trucks %}
+      <article class="fleet-detail" id="{{ truck.slug }}">
+        <div class="fleet-detail-media">
+          {% picture truck.hero_image "fill-900x620" alt=truck.hero_image_alt %}
+          <span class="fleet-detail-num">0{{ forloop.counter }}</span>
+          {% if truck.badge %}<span class="fleet-badge">{{ truck.badge }}</span>{% endif %}
+        </div>
+        <div class="fleet-detail-copy">
+          <p class="eyebrow">{{ truck.tagline }}</p>
+          <h3>{{ truck.title }}</h3>
+          <p class="fleet-detail-desc">{{ truck.description }}</p>
+          <dl class="spec-grid">
+            <div><dt>Capacity</dt><dd>{{ truck.capacity }}</dd></div>
+            <div><dt>Inside dimensions</dt><dd>{{ truck.dimensions }}</dd></div>
+            <div><dt>Cab</dt><dd>{{ truck.seats }}</dd></div>
+            <div><dt>Base rate</dt><dd>From {{ truck.from_price|money }} · {{ truck.included_miles }} mi included</dd></div>
+          </dl>
+          <ul class="mini-checks">
+            {% for line in truck.feature_list %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ line }}</li>{% endfor %}
+          </ul>
+          <div class="fleet-detail-actions">
+            {% if truck.pricing_key == "pickup" or truck.pricing_key == "van" %}
+            <a class="btn btn-primary" href="{{ nav.booking.url|default:'/book/' }}?service=delivery&truck={{ truck.pricing_key }}">Book this truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            {% elif truck.pricing_key == "semi" %}
+            <a class="btn btn-primary" href="{{ nav.booking.url|default:'/book/' }}?service=freight&truck={{ truck.pricing_key }}">Get a freight quote <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            {% else %}
+            <a class="btn btn-primary" href="{{ nav.booking.url|default:'/book/' }}?service=home_move&truck={{ truck.pricing_key }}">Book this truck <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            {% endif %}
+            <a class="text-link" href="{{ truck.url }}">Full specs <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight included-band">
+  <div class="container included-grid">
+    <div>
+      <p class="eyebrow">No nickel-and-diming</p>
+      <h2 class="section-title">{{ page.included_title }}</h2>
+      <p class="section-intro">We don't charge extra for blankets, dollies or straps — that's like charging extra for seatbelts. Here's what's in every price.</p>
+    </div>
+    <ul class="included-list">
+      {% for item in included_list %}<li><span class="check-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>{{ item }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% include "home/includes/cta_panel.html" %}
+{% endblock %}

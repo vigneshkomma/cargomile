@@ -1,0 +1,36 @@
+{% if site_settings %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MovingCompany",
+  "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization",
+  "name": "Cargomile",
+  "description": "Austin truck booking company for home moves, furniture delivery, office moves, pallet freight and event logistics.",
+  "url": "{{ request.scheme }}://{{ request.get_host }}/",
+  "telephone": "{{ site_settings.phone_link|escapejs }}",
+  "email": "{{ site_settings.email|escapejs }}",
+  "priceRange": "$$",
+  "foundingDate": "{{ site_settings.founded_year|escapejs }}",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "{{ site_settings.street_address|escapejs }}",
+    "addressLocality": "{{ site_settings.city|escapejs }}",
+    "addressRegion": "{{ site_settings.state|escapejs }}",
+    "postalCode": "{{ site_settings.zip_code|escapejs }}",
+    "addressCountry": "US"
+  },
+  "geo": {"@type": "GeoCoordinates", "latitude": 30.2102, "longitude": -97.7428},
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "07:00", "closes": "19:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday","Sunday"], "opens": "08:00", "closes": "17:00"}
+  ],
+  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "{{ site_settings.google_rating|escapejs }}", "reviewCount": "{{ site_settings.review_count|escapejs }}"},
+  "areaServed": [
+    {"@type": "City", "name": "Austin"}, {"@type": "City", "name": "Round Rock"},
+    {"@type": "City", "name": "Cedar Park"}, {"@type": "City", "name": "Pflugerville"},
+    {"@type": "City", "name": "Georgetown"}, {"@type": "City", "name": "San Marcos"},
+    {"@type": "City", "name": "San Antonio"}, {"@type": "City", "name": "Houston"}
+  ]
+}
+</script>
+{% endif %}
